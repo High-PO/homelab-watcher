@@ -1,0 +1,269 @@
+{
+  "uid": "house",
+  "title": "우리 집 관제실",
+  "tags": [
+    "house",
+    "homelab"
+  ],
+  "description": "집 도면 3D 대시보드. 홈랩 서버·고양이 화장실·햄스터 케이지에 마우스를 올리거나 눌러서 들어간다.",
+  "editable": true,
+  "schemaVersion": 41,
+  "refresh": "30s",
+  "time": {
+    "from": "now-24h",
+    "to": "now"
+  },
+  "templating": {
+    "list": [
+      {
+        "name": "datasource",
+        "label": "Datasource",
+        "type": "datasource",
+        "query": "prometheus",
+        "current": {
+          "text": "Prometheus",
+          "value": "prometheus"
+        },
+        "hide": 2
+      }
+    ]
+  },
+  "annotations": {
+    "list": []
+  },
+  "panels": [
+    {
+      "id": 1,
+      "type": "highpo-homelabwatcher-panel",
+      "title": "",
+      "gridPos": {
+        "x": 0,
+        "y": 0,
+        "w": 24,
+        "h": 26
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "${datasource}"
+      },
+      "options": {
+        "title": "",
+        "language": "auto"
+      },
+      "maxDataPoints": 300,
+      "targets": [
+        {
+          "refId": "node_ready",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (node) (kube_node_status_condition{condition=\"Ready\", status=\"true\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "node_cpu",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "100 * (1 - avg by (nodename) (rate(node_cpu_seconds_total{mode=\"idle\"}[5m]) * on (instance) group_left (nodename) node_uname_info))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "node_mem",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "100 * (1 - max by (nodename) (node_memory_MemAvailable_bytes * on (instance) group_left (nodename) node_uname_info) / max by (nodename) (node_memory_MemTotal_bytes * on (instance) group_left (nodename) node_uname_info))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "node_pods",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "count by (node) (kube_pod_info{node!=\"\"})",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "pod_problems",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (node, namespace, pod, reason) (kube_pod_container_status_waiting_reason{reason=~\"CrashLoopBackOff|ImagePullBackOff|ErrImagePull|CreateContainerConfigError\"} * on (namespace, pod) group_left (node) max by (namespace, pod, node) (kube_pod_info)) > 0",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "pod_oom",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (node, namespace, container) (increase(kube_pod_container_status_restarts_total[1h]) * on (namespace, pod, container) group_left () (kube_pod_container_status_last_terminated_reason{reason=\"OOMKilled\"} == 1) * on (namespace, pod) group_left (node) max by (namespace, pod, node) (kube_pod_info)) > 0",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_full",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_bin_full)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_fault",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_fault_code)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_fault_changed",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_fault_changed_timestamp_seconds)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_cleans_24h",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "round(sum by (device) (increase(litter_cleanings_total[24h])))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_last_clean",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_last_cleaning_timestamp_seconds)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_state",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_state)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_sand",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_sand_weight_kg)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_online",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_online)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "th",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device, code) (label_replace(cage_temperature_celsius, \"code\", \"temperature\", \"\", \"\") or label_replace(cage_humidity_percent, \"code\", \"humidity\", \"\", \"\"))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "th_battery",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device, value) (cage_sensor_battery_state == 1)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "litter_clean_history",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max by (device) (litter_last_cleaning_timestamp_seconds)",
+          "instant": false,
+          "range": true,
+          "format": "time_series",
+          "interval": "5m"
+        },
+        {
+          "refId": "hamster_rpm",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(hamster_wheel_rpm)",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        },
+        {
+          "refId": "hamster_today",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "${datasource}"
+          },
+          "expr": "max(increase(hamster_wheel_rotations_total[24h]))",
+          "instant": true,
+          "range": false,
+          "format": "table"
+        }
+      ],
+      "transparent": true
+    }
+  ]
+}

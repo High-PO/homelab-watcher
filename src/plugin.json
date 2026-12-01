@@ -1,0 +1,30 @@
+{
+  "$schema": "https://raw.githubusercontent.com/grafana/grafana/main/docs/sources/developers/plugins/plugin.schema.json",
+  "type": "panel",
+  "name": "House",
+  "id": "highpo-homelabwatcher-panel",
+  "info": {
+    "keywords": [
+      "panel",
+      "3d",
+      "homelab",
+      "pet"
+    ],
+    "description": "집 도면 3D 대시보드: 홈랩 서버, 고양이 화장실, 햄스터 케이지를 눌러 들어가는 패널",
+    "author": {
+      "name": "High-PO"
+    },
+    "logos": {
+      "small": "img/logo.svg",
+      "large": "img/logo.svg"
+    },
+    "links": [],
+    "screenshots": [],
+    "version": "%VERSION%",
+    "updated": "%TODAY%"
+  },
+  "dependencies": {
+    "grafanaDependency": ">=10.4.0",
+    "plugins": []
+  }
+}
